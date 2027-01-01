@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A tiny universe for you</title>
+<meta name="claude:search" content="An interactive pastel birthday surprise with a secret code, three doors, a heart-catching game, a flower bouquet, letters and a cake. Cute, dreamy and romantic, with optional music.">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#ffd1e0;--lav:#dccdf7;--blue:#cfe6fb;--cream:#fff8ec;--peach:#ffdcc4;--ink:#5a3d5c;--rose:#e0608c}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:500 17px/1.6 Quicksand,system-ui,sans-serif;color:var(--ink);text-align:center;overflow-x:hidden;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(160deg,var(--pink),var(--lav) 40%,var(--blue) 70%,var(--peach))}
+h1,h2,.hand{font-family:Caveat,cursive;line-height:1.15}
+h1{font-size:clamp(38px,10vw,60px);margin:8px 0;color:var(--rose);text-shadow:0 0 18px #fff}
+h2{font-size:34px;margin:6px 0 14px}
+button{font:700 16px Quicksand,system-ui,sans-serif;color:var(--ink);background:var(--cream);border:2px solid #fff;border-radius:40px;padding:12px 22px;margin:6px;cursor:pointer;box-shadow:0 5px 16px #b27bb040;touch-action:manipulation}
+button:active{transform:scale(.95)}
+button.main{background:linear-gradient(135deg,#ff9fbe,#c9a9f5);color:#3d2140}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+section{display:none;position:relative;z-index:2;max-width:560px;margin:auto;padding:70px 18px 60px}
+section.on{display:block;animation:in .8s ease both}
+@keyframes in{from{opacity:0;transform:translateY(24px) scale(.96)}}
+.card{background:#fff8ecd9;border:2px dashed #f3a8c2;border-radius:26px;padding:20px;margin:16px 0;box-shadow:0 0 30px #fff9}
+.pop{animation:in .45s ease both}
+.bar{position:fixed;top:10px;right:10px;z-index:9;display:flex}
+.bar button{padding:8px 13px;margin:3px;font-size:14px}
+#sky{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+#sky span{position:absolute;bottom:-40px;animation:rise linear infinite;opacity:.65}
+@keyframes rise{to{transform:translateY(-115vh) rotate(40deg)}}
+.bob{animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+</style>
+<div id="sky" aria-hidden="true"></div>
+<div class="bar">
+  <button id="mapBtn" hidden>🗺️ Map</button>
+  <button id="musicBtn" aria-pressed="false">🎵 Music: off</button>
+</div>
+<div id="map" class="card" hidden></div>
+<style>#map{position:fixed;top:58px;right:10px;z-index:9;display:flex;flex-direction:column;background:var(--cream);padding:8px;margin:0}#map[hidden]{display:none}</style>
+
+<section id="welcome" class="on">
+  <svg class="bob" width="150" height="150" viewBox="0 0 120 120" role="img" aria-label="A teddy bear with a bow">
+    <g fill="#d9a77c"><circle cx="34" cy="28" r="15"/><circle cx="86" cy="28" r="15"/><ellipse cx="60" cy="94" rx="30" ry="24"/><circle cx="60" cy="50" r="34"/><circle cx="34" cy="108" r="11"/><circle cx="86" cy="108" r="11"/></g>
+    <g fill="#ffd1e0"><circle cx="34" cy="28" r="7"/><circle cx="86" cy="28" r="7"/></g>
+    <ellipse cx="60" cy="62" rx="16" ry="12" fill="#fff1df"/>
+    <g fill="#4a2f3f"><circle cx="47" cy="47" r="4"/><circle cx="73" cy="47" r="4"/><ellipse cx="60" cy="57" rx="5" ry="4"/></g>
+    <path d="M52 65q8 7 16 0" fill="none" stroke="#4a2f3f" stroke-width="2" stroke-linecap="round"/>
+    <path d="M60 83L42 74v19zM60 83l18-9v19z" fill="#e0608c"/><circle cx="60" cy="83" r="6" fill="#f58bb0"/>
+  </svg>
+  <h1>HELLO, MY FAVOURITE HUMAN!</h1>
+  <p class="card">Someone has made a tiny universe just for you. It contains an unreasonable amount of love, a few surprises and absolutely no escape.</p>
+  <h2>Would you like to enter?</h2>
+  <button class="main" id="yes">YES, TAKE ME IN 💗</button>
+  <button id="no">NO, I’M TOO COOL.</button>
+  <p class="hand" id="noMsg" style="font-size:28px" aria-live="polite"></p>
+</section>
+
+<section id="vault">
+  <style>
+  .chest{position:relative;width:190px;height:150px;margin:10px auto}
+  .lid,.box{position:absolute;left:0;width:190px;border:4px solid #b9789b;background:linear-gradient(#ffc6da,#f5a3c2)}
+  .lid{top:20px;height:55px;border-radius:90px 90px 8px 8px;transform-origin:left bottom;transition:transform .9s}
+  .box{top:72px;height:76px;border-radius:8px 8px 22px 22px;font-size:32px;line-height:66px}
+  .open .lid{transform:rotate(-35deg) translateY(-14px)}
+  .open{filter:drop-shadow(0 0 28px #fff3a8)}
+  #code{font:700 24px Quicksand,sans-serif;letter-spacing:6px;width:230px;text-align:center;padding:10px;border-radius:30px;border:3px solid #f3a8c2;color:var(--ink);background:#fff}
+  </style>
+  <h1>The Birthday Vault</h1>
+  <p>Access restricted. Only one very special human is allowed inside.</p>
+  <div class="chest" id="chest"><div class="lid"></div><div class="box">🎀</div></div>
+  <form id="lock">
+    <label for="code">Enter the secret birthday code</label><br>
+    <input id="code" inputmode="numeric" maxlength="6" autocomplete="off"><br>
+    <button class="main" id="unlock">Unlock ✨</button>
+  </form>
+  <p class="hand" id="wrong" style="font-size:28px" aria-live="polite"></p>
+</section>
+
+<section id="doors">
+  <style>
+  .doors{display:flex;gap:10px;justify-content:center;perspective:700px}
+  .door{flex:1;max-width:150px;height:230px;margin:0;border-radius:80px 80px 12px 12px;border:5px solid #fff;font-family:Caveat,cursive;font-size:23px;padding:8px;transform-origin:left;transition:transform .7s,box-shadow .3s}
+  .door:hover{box-shadow:0 0 28px #fff}
+  .door span{display:block;font-size:38px}
+  .door.swing{transform:rotateY(-70deg)}
+  .door.seen::after{content:"♡ visited";display:block;font-size:18px}
+  </style>
+  <h1>Choose your door</h1>
+  <p>Three mysterious doors. Open all of them, obviously.</p>
+  <div class="doors">
+    <button class="door" data-go="door1" style="background:var(--pink)"><span>🍓</span>Door One</button>
+    <button class="door" data-go="door2" style="background:var(--lav)"><span>⭐</span>Door Two</button>
+    <button class="door" data-go="door3" style="background:var(--blue)"><span>💌</span>Door Three</button>
+  </div>
+  <p><button class="main" data-go="arcade">On to the Love Arcade 🕹️</button></p>
+</section>
+
+<style>
+.tokens{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.token{font-size:38px;padding:8px 14px;animation:bob 3s ease-in-out infinite}
+.token:nth-child(even){animation-delay:-1.5s}
+.token.read{background:var(--peach);box-shadow:0 0 20px #fff}
+.msg:empty{display:none}
+.env{font-size:110px;background:none;border:0;box-shadow:none;filter:drop-shadow(0 0 18px #fff)}
+.env.opening{animation:open .7s ease forwards}
+@keyframes open{50%{transform:rotate(-8deg) scale(1.25)}to{transform:scale(0);opacity:0}}
+.letter{text-align:left;background:var(--cream);font-family:Caveat,cursive;font-size:26px;line-height:1.35}
+.letter p{animation:in 1s ease both}
+</style>
+
+<section id="door1">
+  <h2>Little things about you that have my heart.</h2>
+  <p class="card">You know what’s funny? I could be having the most ordinary day and somehow talking to you becomes my favourite part of it. I don’t think you understand how much happiness your existence adds to my life. You’re my favourite little distraction and I wouldn’t trade you for anything.</p>
+  <p>Tap the little things for more reasons.</p>
+  <div class="tokens" id="t1"></div>
+  <p class="card msg" id="m1" aria-live="polite"></p>
+  <button data-go="doors">← Back to the doors</button>
+</section>
+
+<section id="door2">
+  <h2>Things I wish you could see through my eyes.</h2>
+  <p>Tap each floating star.</p>
+  <div class="tokens" id="t2"></div>
+  <p class="card msg" id="m2" aria-live="polite"></p>
+  <button data-go="doors">← Back to the doors</button>
+</section>
+
+<section id="door3">
+  <h2>A little letter from Ashu</h2>
+  <div class="bob"><button class="env" aria-label="Open the envelope" data-letter="l1">💌</button></div>
+  <div class="card letter" id="l1" hidden>
+    <p>If I had to choose you all over again I’d still find my way to you. Even if I had to go through all those random conversations and silly moments again. I’d still want to know you. I’d still want to hear your voice. I’d still want you to be my person.</p>
+    <p style="text-align:right;animation-delay:1s">With love, Ashu ♡</p>
+  </div>
+  <button data-go="doors">← Back to the doors</button>
+</section>
+
+<section id="arcade">
+  <style>
+  #game{position:relative;height:min(60vh,430px);border:4px solid #fff;border-radius:26px;overflow:hidden;background:linear-gradient(#cfe6fb,#ffe3ee);touch-action:none;user-select:none;-webkit-user-select:none}
+  #basket{position:absolute;bottom:4px;left:50%;font-size:58px;transform:translateX(-50%);pointer-events:none}
+  #drop{position:absolute;font-size:42px;transform:translateX(-50%);cursor:pointer;padding:6px}
+  #pop{position:absolute;inset:14px;overflow:auto;margin:0;display:flex;flex-direction:column;justify-content:center;align-items:center;background:var(--cream)}
+  #pop[hidden]{display:none}
+  </style>
+  <h1>The Love Arcade</h1>
+  <p>Catch my hearts! Drag the basket, use the arrow keys, or just tap a heart.</p>
+  <p><b id="score">Hearts: 0 / 6</b></p>
+  <div id="game">
+    <div id="drop" hidden>💖</div>
+    <div id="basket">🧺</div>
+    <div id="pop" class="card"></div>
+  </div>
+  <div id="bonus" class="card" hidden>
+    <h2>YOU FOUND ALL MY HEARTS. 💗</h2>
+    <p>Out of all the people in this huge world I’m so glad our paths crossed. I don’t know what every tomorrow will look like but I know that right now I’m incredibly grateful that you’re in my life. I love you more than these little screens could ever explain.</p>
+  </div>
+  <button data-go="doors">← Doors</button>
+  <button class="main" data-go="garden">To the flower garden 🌷</button>
+</section>
+
+<section id="garden">
+  <style>
+  #flowers{width:100%;max-width:440px;height:auto;overflow:visible}
+  .head{cursor:pointer;transition:transform 1.4s ease;outline:none}
+  .bloom{animation:bloom 1s ease both}
+  @keyframes bloom{from{transform:scale(0)}}
+  .head:focus-visible .hit{stroke:#5a3d5c;stroke-width:2}
+  .head.read .glow{opacity:.9}.done .head .glow{opacity:0}
+  .glow,.tight,#ribbon{transition:opacity 1.2s}
+  .glow,.tight,#ribbon{opacity:0}
+  .grow{stroke-dasharray:400;animation:grow 1.4s ease both}
+  @keyframes grow{from{stroke-dashoffset:400}}
+  .done .loose{opacity:0}.done .tight,.done #ribbon{opacity:1}
+  .loose{transition:opacity 1.2s}
+  </style>
+  <h1>A bouquet for you</h1>
+  <p>These flowers are for you. Because if I could send you a little piece of happiness wrapped in petals, I would.</p>
+  <p>Tap all six flowers. <b id="picked">0 / 6</b></p>
+  <svg id="flowers" viewBox="0 0 360 420" aria-label="Six flowers"></svg>
+  <p class="card msg" id="m3" aria-live="polite"></p>
+  <h2 id="bouquetLine" hidden>A bouquet for my favourite boy. Love, Ashu. 🌷</h2>
+  <button data-go="arcade">← Arcade</button>
+  <button class="main" data-go="galaxy">Travel to another universe 🌙</button>
+</section>
+
+<section id="galaxy">
+  <style>
+  body.night{color:#fff8ec}
+  body.night::before{background:linear-gradient(#1c1745,#46356f 60%,#8a5f92)}
+  body.night .letter,body.night .bar,body.night #map{color:var(--ink)}
+  body.night h1{color:#ffd1e0;text-shadow:0 0 16px #c9a9f5}
+  .moon{width:90px;height:90px;border-radius:50%;margin:0 auto;box-shadow:-22px 12px 0 0 #ffeeb8;transform:translate(20px,-8px);filter:drop-shadow(0 0 16px #ffeeb8)}
+  .tw{position:absolute;color:#fff3b0;animation:tw 2s ease-in-out infinite;pointer-events:none}
+  @keyframes tw{50%{opacity:.15}}
+  </style>
+  <div id="stars" aria-hidden="true"></div>
+  <div class="moon"></div>
+  <h1>Somewhere in another universe, I hope we still find each other.</h1>
+  <div class="bob"><button class="env" aria-label="Open the birthday letter" data-letter="l2">💌</button></div>
+  <div class="card letter" id="l2" hidden></div>
+  <button data-go="garden">← Garden</button>
+  <button class="main" data-go="cake">One final surprise 🎂</button>
+</section>
+
+<section id="cake">
+  <style>
+  .candles{display:flex;justify-content:center;align-items:flex-end;height:110px;gap:6px}
+  .candle{all:unset;cursor:pointer;width:34px;height:100px;position:relative}
+  .candle::after{content:"";position:absolute;bottom:0;left:12px;width:10px;height:56px;border-radius:4px;background:repeating-linear-gradient(45deg,#fff 0 6px,#f58bb0 6px 12px)}
+  .candle i{position:absolute;left:9px;bottom:58px;width:16px;height:28px;border-radius:50% 50% 45% 45%;background:radial-gradient(#fff 20%,#ffd45a 50%,#ff8a4c);box-shadow:0 0 22px 8px #ffd45a99;animation:flick .5s ease-in-out infinite alternate}
+  .candle:focus-visible{outline:2px solid var(--ink)}
+  .candle.out i{background:#bbb8;box-shadow:none;animation:smoke 1.4s forwards}
+  @keyframes flick{to{transform:scale(.88,1.1) rotate(4deg)}}
+  @keyframes smoke{to{transform:translateY(-40px) scale(1.6);opacity:0}}
+  .tier{margin:auto;height:64px;border:4px solid #fff;border-radius:18px;font-size:26px;line-height:64px}
+  </style>
+  <h2>AND FINALLY… THE BIRTHDAY BOY!</h2>
+  <h1>Happy Birthday, Dhruv!</h1>
+  <div class="candles" id="candles"></div>
+  <div class="tier" style="width:200px;background:var(--pink)">🍓 🎀 🍓</div>
+  <div class="tier" style="width:280px;background:var(--lav)">♡ ✿ ♡ ✿ ♡</div>
+  <p><button id="blow">Blow them all out 🌬️</button></p>
+  <div class="card letter" id="final" hidden>
+    <p>Make a wish, my love.</p>
+    <p style="animation-delay:1s">I hope the universe is extra kind to you this year. I hope you receive all the happiness you’ve ever given to others.</p>
+    <p style="animation-delay:2s">And if you ever wonder how much you mean to me, remember this little corner of the internet that Ashu made just for you.</p>
+    <p style="animation-delay:3s">You are loved. More than you know.</p>
+    <p style="animation-delay:4s">Happy birthday, my Dhruvie. 💗</p>
+  </div>
+  <button class="main" id="replay">REPLAY MY LITTLE UNIVERSE</button>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const all = q => document.querySelectorAll(q);
+
+/* ---------- messages (edit here) ---------- */
+const reasons = [
+  "Your voice. It has this unfair ability to make an ordinary moment feel special. I could listen to you for hours.",
+  "The way you make me laugh even when I’m trying very hard to be annoyed with you.",
+  "You are you. And somehow that is one of my favourite things. Never underestimate that.",
+  "You’re so ridiculously precious to me. I hope you know that. And if you don’t, I’ll keep reminding you."
+];
+const unseen = [
+  "You have no idea how special your voice is to me.",
+  "You make ordinary moments feel like something worth remembering.",
+  "I hope you realise how much you deserve every beautiful thing life has to offer.",
+  "You are someone’s favourite notification. Mine, obviously.",
+  "Even when you’re busy and I’m being dramatic about missing you, please know that I’m always rooting for you.",
+  "I hope you never underestimate the happiness you bring into my life."
+];
+const hearts = [
+  "Your voice deserves its own little appreciation day. Seriously. I could listen to you for hours.",
+  "You’re so ridiculously precious to me. I hope you know that. And if you don’t, well, I’ll keep reminding you.",
+  "Sometimes I wish I could pause time during our favourite little moments. Just stay there with you for a little longer.",
+  "I hope life gives you everything you’ve been quietly wishing for. You deserve so many beautiful things, my love.",
+  "Even when you’re busy and I’m being dramatic about missing you, please know that I’m always rooting for you.",
+  "Plot twist: you thought you were collecting hearts but they’re actually all mine. I gave them to you a long time ago."
+];
+// Flower messages: drafts for Ashu to change
+const flowerNotes = [
+  "Rose: because you are my favourite love story.",
+  "Tulip: for all the times you make me smile without even trying.",
+  "Daisy: for the silly, simple moments I love with you.",
+  "Lavender: I hope you always find calm, even on the heavy days.",
+  "Sunflower: you make my days feel brighter.",
+  "Lily: for every good thing I wish for you this year."
+];
+const birthdayLetter = [
+  "My Dhruv,",
+  "Happy birthday, my pyaru.",
+  "I hope this year is gentle with you and brings you a hundred little reasons to smile. I hope you get closer to everything you’ve been wishing for. And on the days when life feels a little too much I hope you remember that someone out here is cheering for you.",
+  "Thank you for being a part of my world. I may tease you a lot but I hope you never doubt how special you are to me.",
+  "If I could give you one thing for your birthday it would be the ability to see yourself through my eyes. Maybe then you’d understand just how precious you are to me.",
+  "I hope you laugh a little louder, dream a little bigger and never stop being the person I fell for.",
+  "Happy birthday, my love.",
+  "Always sending you the biggest hug.",
+  "With all my love,",
+  "Ashu ♡"
+];
+
+/* ---------- sound: made in the browser, so no audio files ---------- */
+let ctx, musicOn = false, musicChosen = false, timer, step = 0;
+function audio(){
+  const A = window.AudioContext || window.webkitAudioContext;
+  if (!A) return null;
+  if (navigator.audioSession) navigator.audioSession.type = "playback";
+  ctx = ctx || new A();
+  if (ctx.state !== "running") ctx.resume();
+  return ctx;
+}
+function tone(freq, when, length, volume, type){
+  if (!audio()) return;
+  const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + when;
+  o.type = type || "sine"; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(volume, t + 0.04);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + length);
+  o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + length);
+}
+const sfx = {
+  door: () => [330,440,554].forEach((f,i) => tone(f, i*.09, .5, .05, "triangle")),
+  heart: () => [659,988].forEach((f,i) => tone(f, i*.08, .35, .06)),
+  letter: () => [523,659,784,1047].forEach((f,i) => tone(f, i*.11, .8, .045)),
+  win: () => [523,659,784,1047,784,1047,1319].forEach((f,i) => tone(f, i*.13, .7, .055, "triangle")),
+  oops: () => [300,220].forEach((f,i) => tone(f, i*.14, .25, .05, "triangle"))
+};
+// an original slow lullaby over soft chords
+const chords = [[262,330,392],[220,262,330],[175,220,262],[196,247,294]];
+const tune = [659,784,880,784, 659,523,587,659, 698,880,784,698, 587,659,587,494];
+function beat(){
+  if (document.hidden) return;
+  if (step % 4 === 0) chords[(step/4) % 4].forEach(f => tone(f, 0, 2.8, .018));
+  tone(tune[step % 16], 0, 1.1, .028);
+  step++;
+}
+function setMusic(on){
+  musicOn = on; clearInterval(timer);
+  if (on && audio()) { beat(); timer = setInterval(beat, 700); }
+  $("musicBtn").textContent = "🎵 Music: " + (on ? "on" : "off");
+  $("musicBtn").setAttribute("aria-pressed", on);
+}
+$("musicBtn").onclick = () => { musicChosen = true; setMusic(!musicOn); };
+
+document.addEventListener("touchend", () => { if (musicOn) audio(); }, {passive:true});
+
+/* ---------- scenes and map ---------- */
+const names = {welcome:"Welcome",vault:"Vault",doors:"Three doors",arcade:"Love arcade",garden:"Flower garden",galaxy:"Another universe",cake:"Birthday cake"};
+let unlocked = false, current = "welcome";
+const seenScenes = new Set();
+function show(id){
+  current = id;
+  all("section").forEach(s => s.classList.toggle("on", s.id === id));
+  document.body.classList.toggle("night", id === "galaxy");
+  $("map").hidden = true;
+  if (unlocked && names[id]) seenScenes.add(id);
+  $("mapBtn").hidden = !unlocked;
+  all(".door").forEach(d => d.classList.remove("swing"));
+  window.scrollTo(0,0);
+}
+$("mapBtn").onclick = () => {
+  const m = $("map");
+  if (!m.hidden) { m.hidden = true; return; }
+  m.innerHTML = "";
+  Object.keys(names).filter(k => k === "welcome" || seenScenes.has(k)).forEach(k => {
+    const b = document.createElement("button");
+    b.textContent = names[k]; b.onclick = () => show(k); m.appendChild(b);
+  });
+  m.hidden = false;
+};
+all("[data-go]").forEach(b => b.onclick = () => {
+  if (b.classList.contains("door")) {
+    b.classList.add("swing","seen"); sfx.door();
+    setTimeout(() => show(b.dataset.go), 600);
+  } else show(b.dataset.go);
+});
+
+/* ---------- confetti, hearts, fireworks ---------- */
+function burst(x, y, n){
+  const bits = ["💗","✨","⭐","🎀","🌸"];
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement("span");
+    s.textContent = bits[i % bits.length];
+    s.style.cssText = `position:fixed;left:${x}px;top:${y}px;z-index:8;pointer-events:none;font-size:${12+Math.random()*18}px`;
+    document.body.appendChild(s);
+    const a = Math.random()*6.28, d = 60 + Math.random()*220;
+    if (s.animate) s.animate([{transform:"none",opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+90}px) rotate(${Math.random()*360}deg)`,opacity:0}],{duration:1400+Math.random()*800,easing:"cubic-bezier(.1,.7,.4,1)",fill:"forwards"});
+    setTimeout(() => s.remove(), 2300);
+  }
+}
+const middle = n => burst(innerWidth/2, innerHeight/2, n);
+
+/* floating decorations */
+["💗","⭐","🎀","🍓","☁️","🌸","🦋","✨"].forEach((e,i) => {
+  for (let k = 0; k < 2; k++) {
+    const s = document.createElement("span");
+    s.textContent = e;
+    s.style.cssText = `left:${(i*12.5 + k*47 + 3) % 95}%;font-size:${16+(i+k*3)%5*4}px;animation-duration:${14+(i*3+k*7)%12}s;animation-delay:-${(i*5+k*9)%20}s`;
+    $("sky").appendChild(s);
+  }
+});
+for (let i = 0; i < 40; i++) {
+  const s = document.createElement("span");
+  s.className = "tw"; s.textContent = "✦";
+  s.style.cssText = `left:${Math.random()*98}%;top:${Math.random()*96}%;animation-delay:-${Math.random()*2}s`;
+  $("stars").appendChild(s);
+}
+
+/* ---------- welcome ---------- */
+const noLines = ["EXCUSE ME??? After all the effort Ashu put into this?","How dare you reject your own birthday surprise?","Wrong answer, handsome. Try again."];
+let noCount = 0;
+$("no").onclick = () => { $("noMsg").textContent = noLines[noCount++ % 3]; sfx.oops(); };
+$("yes").onclick = () => {
+  if (!musicChosen) setMusic(true);
+  sfx.door(); middle(25); show("vault");
+};
+
+/* ---------- vault ---------- */
+const wrongLines = ["Hmm. Are you sure you’re my Dhruv? 🤨","Nope! The vault is offended.","Wrong code, handsome. Think harder.","Security teddy is watching you. 🧸"];
+let tries = 0;
+$("lock").onsubmit = e => {
+  e.preventDefault();
+  if ($("code").value.trim() !== "030103") {
+    $("wrong").textContent = wrongLines[tries++ % wrongLines.length]; sfx.oops(); return;
+  }
+  $("wrong").textContent = "Access granted 💗";
+  $("unlock").disabled = true;
+  $("chest").classList.add("open"); sfx.win(); middle(60); unlocked = true;
+  setTimeout(() => { if (current === "vault") show("doors"); }, 1800);
+};
+
+/* ---------- doors one and two ---------- */
+function tokens(box, out, list, icons){
+  list.forEach((text,i) => {
+    const b = document.createElement("button");
+    b.className = "token"; b.textContent = icons[i % icons.length];
+    b.setAttribute("aria-label", "Message " + (i+1));
+    b.onclick = () => {
+      b.classList.add("read"); sfx.heart();
+      $(out).textContent = text;
+      $(out).classList.remove("pop"); void $(out).offsetWidth; $(out).classList.add("pop");
+    };
+    $(box).appendChild(b);
+  });
+}
+tokens("t1","m1",reasons,["💗","🧸","🍓","🎀"]);
+tokens("t2","m2",unseen,["⭐","🌟"]);
+
+/* ---------- envelopes ---------- */
+birthdayLetter.forEach((t,i) => {
+  const p = document.createElement("p");
+  p.textContent = t; p.style.animationDelay = i*1.1 + "s"; $("l2").appendChild(p);
+});
+all("[data-letter]").forEach(b => b.onclick = () => {
+  b.classList.add("opening"); sfx.letter();
+  setTimeout(() => { b.hidden = true; $(b.dataset.letter).hidden = false; }, 700);
+});
+
+/* ---------- arcade ---------- */
+const game = $("game"), drop = $("drop"), basket = $("basket"), pop = $("pop");
+let got = 0, bx = .5, dx = .5, dy = -50, playing = false, last = 0;
+function popup(text, label, action){
+  pop.innerHTML = "";
+  const p = document.createElement("p"), b = document.createElement("button");
+  p.className = "hand"; p.style.fontSize = "27px"; p.textContent = text;
+  b.className = "main"; b.textContent = label; b.onclick = action;
+  pop.append(p,b); pop.hidden = false;
+}
+function newHeart(){ dx = .12 + Math.random()*.76; dy = -50; drop.hidden = false; }
+function resume(){ pop.hidden = true; newHeart(); playing = true; }
+function collect(){
+  if (!playing) return;
+  playing = false; drop.hidden = true;
+  const text = hearts[got++]; sfx.heart();
+  $("score").textContent = `Hearts: ${got} / 6`;
+  popup(text, got < 6 ? "Catch the next one 💗" : "Open the secret bonus ✨", got < 6 ? resume : () => {
+    $("bonus").hidden = false; sfx.win(); middle(80);
+    popup("All six are yours. 💗", "Play again", startGame);
+    $("bonus").scrollIntoView({behavior:"smooth"});
+  });
+}
+function startGame(){ got = 0; $("score").textContent = "Hearts: 0 / 6"; resume(); }
+function idleGame(){
+  playing = false; drop.hidden = true; got = 0; $("score").textContent = "Hearts: 0 / 6";
+  popup("Six hearts are hiding in the sky.", "Start catching", startGame);
+}
+function move(x){ bx = Math.max(.08, Math.min(.92, x)); basket.style.left = bx*100 + "%"; }
+function pointer(e){ const r = game.getBoundingClientRect(); move((e.clientX - r.left)/r.width); }
+game.addEventListener("pointermove", pointer);
+game.addEventListener("pointerdown", pointer);
+drop.addEventListener("pointerdown", collect);
+addEventListener("keydown", e => {
+  if (current !== "arcade") return;
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); move(bx + (e.key === "ArrowLeft" ? -.08 : .08)); }
+});
+function frame(t){
+  const dt = Math.min(.05, (t - last)/1000); last = t;
+  if (playing && current === "arcade") {
+    dy += 150*dt;
+    const h = game.clientHeight;
+    drop.style.left = dx*100 + "%"; drop.style.top = dy + "px";
+    if (dy > h - 100 && dy < h - 40 && Math.abs(dx - bx)*game.clientWidth < 55) collect();
+    else if (dy > h) newHeart();
+  }
+  requestAnimationFrame(frame);
+}
+idleGame(); requestAnimationFrame(frame);
+
+/* ---------- flowers ---------- */
+const NS = "http://www.w3.org/2000/svg";
+function petals(n, rx, ry, dist, fill, turn){
+  let s = "";
+  for (let i = 0; i < n; i++) s += `<ellipse cy="${-dist}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="#b0708c" stroke-opacity=".25" transform="rotate(${i*360/n+(turn||0)})"/>`;
+  return s;
+}
+const art = [
+  // rose
+  petals(6,17,20,15,"#f79ab9") + petals(5,13,15,9,"#ffb3cb",30) + `<circle r="12" fill="#ee7ea4"/><path d="M-7 1a7 7 0 0 1 14-2a5 5 0 0 1-10 2a3 3 0 0 1 6-1" fill="none" stroke="#fff" stroke-width="1.8"/>`,
+  // tulip
+  `<path d="M-24-18Q-32 24 0 26Q32 24 24-18Q14-10 11-2Q8-22 0-32Q-8-22-11-2Q-14-10-24-18Z" fill="#ffbd9b"/><path d="M0-32Q-18-6 0 24Q18-6 0-32Z" fill="#ffd0b5"/>`,
+  // daisy
+  petals(14,6,18,19,"#fff") + `<circle r="10" fill="#ffd45a"/>`,
+  // lavender
+  Array.from({length:17},(_,i) => `<ellipse cx="${i===16?0:(i%2?7:-7)}" cy="${i===16?-42:24-i*4}" rx="7" ry="9" fill="${i%3?"#b89ae8":"#cdb6f5"}" transform="rotate(${i%2?15:-15} ${i%2?7:-7} ${24-i*4})"/>`).join(""),
+  // sunflower
+  petals(12,8,20,21,"#ffd04a") + petals(12,6,14,17,"#ffe27d",15) + `<circle r="14" fill="#a8713f"/><circle r="8" fill="#8a5a33"/>`,
+  // lily
+  [0,60,120,180,240,300].map(a => `<path d="M0 0C-16-12-12-30 0-42C12-30 16-12 0 0Z" fill="${a%120?"#fff":"#ffe3ef"}" stroke="#e8a3c0" transform="rotate(${a})"/>`).join("") + [-30,0,30].map(a => `<g transform="rotate(${a})"><path d="M0 0V-20" stroke="#8fae6a" stroke-width="2"/><circle cy="-21" r="3" fill="#e99a3c"/></g>`).join("")
+];
+const loose = [[62,150],[140,72],[292,158],[42,270],[230,78],[306,274]];
+const tight = [[122,170],[150,112],[236,168],[125,228],[212,116],[224,228]];
+const svg = $("flowers");
+const stem = (p,i,cls) => `<path class="${cls}" style="animation-delay:${i*.35}s" d="M180 390Q${(180+p[0])/2} ${p[1]+110} ${p[0]} ${p[1]}" fill="none" stroke="#8fbc7f" stroke-width="5" stroke-linecap="round"/>`;
+let picked = new Set();
+function drawGarden(){
+  picked = new Set(); svg.classList.remove("done");
+  $("picked").textContent = "0 / 6"; $("m3").textContent = ""; $("bouquetLine").hidden = true;
+  svg.innerHTML =
+    `<g class="loose">${loose.map((p,i) => stem(p,i,"grow")).join("")}</g>` +
+    `<g class="tight">${tight.map((p,i) => stem(p,i,"")).join("")}<path d="M180 400L95 265Q180 320 265 265Z" fill="#dccdf7" opacity=".85"/></g>` +
+    [[-62,300],[38,285],[-35,340],[62,335]].map(([a,y]) => `<ellipse cx="${180+a}" cy="${y}" rx="11" ry="30" fill="#a9d39a" transform="rotate(${a} ${180+a} ${y})"/>`).join("") +
+    `<g id="ribbon" transform="translate(180 348)" fill="#f27ba5"><path d="M0 0C-55-34-62 26 0 5C62 26 55-34 0 0ZM-4 6L-34 58l16-4 8 14 12-58ZM4 6L34 58l-16-4-8 14L-2 10Z"/><circle r="10" fill="#e0608c"/></g>`;
+  art.forEach((shape,i) => {
+    const g = document.createElementNS(NS,"g");
+    g.setAttribute("class","head"); g.setAttribute("tabindex","0"); g.setAttribute("role","button");
+    g.setAttribute("aria-label", flowerNotes[i].split(":")[0]);
+    g.style.transform = `translate(${loose[i][0]}px,${loose[i][1]}px)`;
+    g.innerHTML = `<g class="bloom" style="animation-delay:${.9+i*.35}s"><circle class="glow" r="50" fill="#fff" fill-opacity=".6"/>${shape}<circle class="hit" r="44" fill="transparent"/></g>`;
+    const pick = () => {
+      g.classList.add("read"); $("m3").textContent = flowerNotes[i]; sfx.heart();
+      picked.add(i); $("picked").textContent = picked.size + " / 6";
+      if (picked.size === 6 && !svg.classList.contains("done")) {
+        svg.classList.add("done"); $("bouquetLine").hidden = false; sfx.win(); middle(60);
+        all(".head").forEach((h,k) => h.style.transform = `translate(${tight[k][0]}px,${tight[k][1]}px)`);
+      }
+    };
+    g.onclick = pick;
+    g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } };
+    svg.appendChild(g);
+  });
+  svg.appendChild($("ribbon"));
+}
+drawGarden();
+// restart the growing animation each time he arrives
+all('[data-go="garden"]').forEach(b => b.addEventListener("click", () => { if (!picked.size) drawGarden(); }));
+
+/* ---------- cake ---------- */
+let lit = 0;
+function lightCandles(){
+  $("candles").innerHTML = ""; lit = 5; $("final").hidden = true; $("blow").hidden = false;
+  for (let i = 0; i < 5; i++) {
+    const c = document.createElement("button");
+    c.className = "candle"; c.innerHTML = "<i></i>"; c.setAttribute("aria-label","Blow out candle " + (i+1));
+    c.onclick = () => blowOut(c);
+    $("candles").appendChild(c);
+  }
+}
+function blowOut(c){
+  if (c.classList.contains("out")) return;
+  c.classList.add("out"); tone(180, 0, .25, .04, "triangle");
+  if (--lit) return;
+  $("blow").hidden = true; $("final").hidden = false; sfx.win();
+  for (let i = 0; i < 7; i++) setTimeout(() => {
+    if (current === "cake") burst(innerWidth*(.15+Math.random()*.7), innerHeight*(.12+Math.random()*.5), 40);
+  }, i*550);
+}
+$("blow").onclick = () => all(".candle").forEach((c,i) => setTimeout(() => blowOut(c), i*180));
+lightCandles();
+
+/* ---------- replay without reloading ---------- */
+$("replay").onclick = () => {
+  unlocked = false; seenScenes.clear(); noCount = tries = 0;
+  $("noMsg").textContent = $("wrong").textContent = $("m1").textContent = $("m2").textContent = "";
+  $("code").value = ""; $("unlock").disabled = false; $("chest").classList.remove("open");
+  all(".read").forEach(e => e.classList.remove("read"));
+  all(".seen").forEach(e => e.classList.remove("seen"));
+  all("[data-letter]").forEach(b => { b.hidden = false; b.classList.remove("opening"); $(b.dataset.letter).hidden = true; });
+  $("bonus").hidden = true;
+  idleGame(); drawGarden(); lightCandles(); show("welcome");
+};
+</script>
+</body>
+</html>
